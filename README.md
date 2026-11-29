@@ -83,3 +83,7 @@ main.cpp                   UniversityApp (connects everything), menu, demo
 | **Namespaces** | All framework code is in `namespace fw` |
 | **enum class** | `EntityEvent`, `Faculty` |
 | **File output** | Export writes `students.txt` / `students.csv` with `std::ofstream` |
+
+## Report
+
+The written report (in Armenian) is in [Report-Topic-28.docx](Report-Topic-28.docx).
