@@ -35,7 +35,7 @@ public:
 // ---------------------------------------------------------------------------
 template <typename T>
 class InMemoryRepository : public IRepository<T> {
-    static_assert(std::is_base_of_v<Entity, T>, "T must be derived from fw::Entity");
+    static_assert(std::is_base_of<Entity, T>::value, "T must be derived from fw::Entity");
 
 public:
     explicit InMemoryRepository(std::string entityName) : entityName_(std::move(entityName)) {}
@@ -71,8 +71,8 @@ public:
     std::vector<std::shared_ptr<T>> findAll() const override {
         std::vector<std::shared_ptr<T>> result;
         result.reserve(entities_.size());
-        for (const auto& [id, entity] : entities_) {
-            result.push_back(entity);
+        for (const auto& entry : entities_) {
+            result.push_back(entry.second);  // entry.first = id
         }
         return result;
     }

@@ -25,8 +25,8 @@ namespace fw {
 // ---------------------------------------------------------------------------
 template <typename T>
 class EntityService {
-    static_assert(std::is_base_of_v<Entity, T>, "T must be derived from fw::Entity");
-    static_assert(std::is_copy_constructible_v<T>, "update() needs to copy T");
+    static_assert(std::is_base_of<Entity, T>::value, "T must be derived from fw::Entity");
+    static_assert(std::is_copy_constructible<T>::value, "update() needs to copy T");
 
 public:
     using Predicate = std::function<bool(const T&)>;
