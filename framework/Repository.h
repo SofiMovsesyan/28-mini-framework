@@ -11,36 +11,29 @@
 
 namespace fw {
 
-// ---------------------------------------------------------------------------
-// Interface (abstract template class): HOW entities are stored is hidden.
-// Services depend on this interface, not on a concrete storage
-// (Dependency Inversion). Another storage (a file, a database) could be added
-// without changing any service.
-// ---------------------------------------------------------------------------
+using namespace std;
+
 template <typename T>
 class IRepository {
 public:
     virtual ~IRepository() = default;
 
-    virtual std::shared_ptr<T> add(std::shared_ptr<T> entity) = 0;
-    virtual std::shared_ptr<T> get(int id) const = 0;
+    virtual shared_ptr<T> add(shared_ptr<T> entity) = 0;
+    virtual shared_ptr<T> get(int id) const = 0;
     virtual void remove(int id) = 0;
     virtual bool contains(int id) const = 0;
-    virtual std::vector<std::shared_ptr<T>> findAll() const = 0;
-    virtual std::size_t count() const = 0;
+    virtual vector<shared_ptr<T>> findAll() const = 0;
+    virtual size_t count() const = 0;
 };
 
-// ---------------------------------------------------------------------------
-// Storage in memory, using std::map. Works for any T derived from Entity.
-// ---------------------------------------------------------------------------
 template <typename T>
 class InMemoryRepository : public IRepository<T> {
-    static_assert(std::is_base_of<Entity, T>::value, "T must be derived from fw::Entity");
+    static_assert(is_base_of<Entity, T>::value, "T must be derived from fw::Entity");
 
 public:
-    explicit InMemoryRepository(std::string entityName) : entityName_(std::move(entityName)) {}
+    explicit InMemoryRepository(string entityName) : entityName_(move(entityName)) {}
 
-    std::shared_ptr<T> add(std::shared_ptr<T> entity) override {
+    shared_ptr<T> add(shared_ptr<T> entity) override {
         if (!entity) {
             throw FrameworkException("Cannot save an empty " + entityName_);
         }
@@ -52,7 +45,7 @@ public:
         return entity;
     }
 
-    std::shared_ptr<T> get(int id) const override {
+    shared_ptr<T> get(int id) const override {
         auto it = entities_.find(id);
         if (it == entities_.end()) {
             throw EntityNotFoundException(entityName_, id);
@@ -68,21 +61,21 @@ public:
 
     bool contains(int id) const override { return entities_.count(id) > 0; }
 
-    std::vector<std::shared_ptr<T>> findAll() const override {
-        std::vector<std::shared_ptr<T>> result;
+    vector<shared_ptr<T>> findAll() const override {
+        vector<shared_ptr<T>> result;
         result.reserve(entities_.size());
         for (const auto& entry : entities_) {
-            result.push_back(entry.second);  // entry.first = id
+            result.push_back(entry.second);
         }
         return result;
     }
 
-    std::size_t count() const override { return entities_.size(); }
+    size_t count() const override { return entities_.size(); }
 
 private:
-    std::string entityName_;
-    std::map<int, std::shared_ptr<T>> entities_;
+    string entityName_;
+    map<int, shared_ptr<T>> entities_;
     int nextId_ = 1;
 };
 
-}  // namespace fw
+}
